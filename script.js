@@ -39,7 +39,7 @@ function buildMapsUrl(homes, originAddress = null) {
   const mapsUrl = new URL("https://www.google.com/maps/dir/");
 
   mapsUrl.searchParams.set("api", "1");
-  mapsUrl.searchParams.set("travelmode", "driving");
+  mapsUrl.searchParams.set("travelmode", "walking");
   mapsUrl.searchParams.set("destination", finalHome.address);
 
   if (originAddress) {
