@@ -101,22 +101,22 @@ function renderSelectedTrail() {
     singleRoute.append(fullRouteLink);
   }
 
-  const homesPerRoute = 4;
+  const homesPerRoute = 9;
 
-  for (let start = 0; start < selectedHomes.length; start += homesPerRoute) {
-    const routeHomes = selectedHomes.slice(start, start + homesPerRoute);
-    const previousHome = start > 0 ? selectedHomes[start - 1] : null;
-    const originAddress = previousHome ? previousHome.address : null;
-    const routeUrl = buildMapsUrl(routeHomes, originAddress);
-    const firstStopNumber = start + 1;
-    const lastStopNumber = start + routeHomes.length;
+  if (selectedHomes.length > homesPerRoute) {
+    for (let start = 0; start < selectedHomes.length; start += homesPerRoute) {
+      const routeHomes = selectedHomes.slice(start, start + homesPerRoute);
+      const previousHome = start > 0 ? selectedHomes[start - 1] : null;
+      const originAddress = previousHome ? previousHome.address : null;
+      const routeUrl = buildMapsUrl(routeHomes, originAddress);
+      const firstStopNumber = start + 1;
+      const lastStopNumber = start + routeHomes.length;
 
-    const routeLabel =
-      selectedHomes.length > homesPerRoute
-        ? `Open stops ${firstStopNumber}–${lastStopNumber} in Google Maps`
-        : "Open your trail in Google Maps";
+      const routeLabel =
+        `Open stops ${firstStopNumber}–${lastStopNumber} in Google Maps`;
 
-    trailRoutes.append(makeMapsLink(routeUrl, routeLabel));
+      trailRoutes.append(makeMapsLink(routeUrl, routeLabel));
+    }
   }
 }
 
