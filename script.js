@@ -120,6 +120,41 @@ function renderSelectedTrail() {
   }
 }
 
+const addressCollator = new Intl.Collator("en-AU", {
+  numeric: true,
+  sensitivity: "base",
+});
+
+function getStreetAndNumber(address) {
+  // Ignore suburb or other details after the first comma.
+  const streetAddress = address.split(",")[0].trim();
+
+  // Handles addresses like "5 Strathmore Ave" and "2/15 High Street".
+  const match = streetAddress.match(
+    /^((?:\d+[A-Za-z]?\s*\/\s*)?\d+[A-Za-z]?)\s+(.+)$/
+  );
+
+  if (!match) {
+    return { street: streetAddress, number: "" };
+  }
+
+  return {
+    number: match[1],
+    street: match[2],
+  };
+}
+
+function compareHomesByStreetThenNumber(homeA, homeB) {
+  const addressA = getStreetAndNumber(homeA.address);
+  const addressB = getStreetAndNumber(homeB.address);
+
+  return (
+    addressCollator.compare(addressA.street, addressB.street) ||
+    addressCollator.compare(addressA.number, addressB.number) ||
+    addressCollator.compare(homeA.address, homeB.address)
+  );
+}
+
 function renderApprovedHomes(homes) {
   approvedHomesList.replaceChildren();
 
@@ -180,6 +215,7 @@ async function loadApprovedHomes() {
     }
 
     const homes = await response.json();
+    homes.sort(compareHomesByStreetThenNumber);
     renderApprovedHomes(homes);
   } catch (error) {
     approvedEmptyMessage.hidden = false;
