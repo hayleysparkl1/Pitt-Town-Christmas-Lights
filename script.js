@@ -17,6 +17,12 @@ const submissionsEndpoint = `${supabaseUrl}/rest/v1/lights_submissions`;
 const selectedHomes = [];
 const singleRoute = document.querySelector("#single-route");
 
+const masterMapElement = document.querySelector("#master-map");
+const masterMapMessage = document.querySelector("#master-map-message");
+
+let masterMap = null;
+let masterMarkers = null;
+
 function hasSupabaseConfig() {
   return (
     supabaseUrl &&
@@ -155,7 +161,71 @@ function compareHomesByStreetThenNumber(homeA, homeB) {
   );
 }
 
+function renderMasterMap(homes) {
+  if (!window.L) {
+    masterMapMessage.textContent =
+      "The map library could not load. Check your internet connection and try again.";
+    return;
+  }
+
+  if (!masterMap) {
+    masterMap = L.map(masterMapElement).setView([-33.59, 150.86], 13);
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    }).addTo(masterMap);
+
+    masterMarkers = L.featureGroup().addTo(masterMap);
+  }
+
+  masterMarkers.clearLayers();
+
+  const homesWithCoordinates = homes.filter((home) => {
+    return (
+      home.latitude !== null &&
+      home.latitude !== "" &&
+      home.longitude !== null &&
+      home.longitude !== "" &&
+      Number.isFinite(Number(home.latitude)) &&
+      Number.isFinite(Number(home.longitude))
+    );
+  });
+
+  for (const home of homesWithCoordinates) {
+    const latitude = Number(home.latitude);
+    const longitude = Number(home.longitude);
+
+    // Build popup text as a text node so an address is displayed as text.
+    const popup = document.createElement("span");
+    popup.textContent = home.address;
+
+    L.marker([latitude, longitude])
+      .addTo(masterMarkers)
+      .bindPopup(popup);
+  }
+
+  if (homesWithCoordinates.length > 0) {
+    masterMap.fitBounds(masterMarkers.getBounds().pad(0.15));
+
+    masterMapMessage.textContent =
+      homesWithCoordinates.length === homes.length
+        ? `${homes.length} approved home${homes.length === 1 ? "" : "s"} shown on the map.`
+        : `${homesWithCoordinates.length} of ${homes.length} approved homes shown. Add coordinates to the remaining approved homes in Supabase to map them.`;
+  } else if (homes.length > 0) {
+    masterMapMessage.textContent =
+      "Approved homes are listed, but none have map coordinates yet. Add latitude and longitude in Supabase to show their pins.";
+  } else {
+    masterMapMessage.textContent =
+      "No approved homes are available to show on the map yet.";
+  }
+
+  requestAnimationFrame(() => masterMap.invalidateSize());
+}
+
 function renderApprovedHomes(homes) {
+  renderMasterMap(homes);
   approvedHomesList.replaceChildren();
 
   for (const home of homes) {
@@ -200,7 +270,7 @@ async function loadApprovedHomes() {
   approvedEmptyMessage.textContent = "Loading approved homes…";
 
   const query = new URLSearchParams({
-    select: "id,address,created_at",
+    select: "id,address,created_at,latitude,longitude",
     status: "eq.approved",
     order: "created_at.asc",
   });

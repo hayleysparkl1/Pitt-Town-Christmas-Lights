@@ -13,6 +13,7 @@ A community project to help residents share their Christmas lights and help visi
 - Visitors can browse approved homes and select stops in the order they want to visit them.
 - The site creates Google Maps route links for selected homes. A single-route link is available for up to nine selections, with shorter route links as a fallback.
 - Selected trails are not saved or shared by the site.
+- Visitors can view approved homes with coordinates on a master map.
 
 ## Project status
 

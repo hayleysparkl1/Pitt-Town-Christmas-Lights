@@ -6,7 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A community Christmas lights trail for Pitt Town, NSW.">
   <title>Pitt Town Christmas Lights Trail</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
   <script src="config.js" defer></script>
   <script src="script.js" defer></script>
 </head>
@@ -111,7 +113,7 @@
             Google Maps supports up to 9 stops per route, including the final
             destination. Trails with more than 9 homes are divided into numbered routes
             of up to 9 homes each. For routes with more than 3 intermediate stops, open
-            the link in the Google Maps app; mobile browsers may support fewer stops.
+            the link in the Google Maps app as mobile browsers may support fewer stops.
             Each subsequent map will start at the address where the previous map stopped.
           </p>
           <div id="trail-routes" class="trail-routes"></div>
@@ -119,7 +121,23 @@
         </div>
       </div>
     </section>
+    <section class="master-map-section" aria-labelledby="master-map-title">
+      <div class="section-heading">
+        <p class="eyebrow">Explore every stop</p>
+        <h2 id="master-map-title">Master map of approved homes</h2>
+        <p>
+          Browse all approved Christmas lights homes on one map. Select a pin
+          to see its address.
+        </p>
+      </div>
 
+      <p id="master-map-message" class="empty-message" role="status" aria-live="polite">
+        Loading the map…
+      </p>
+
+      <div id="master-map" class="master-map-canvas" role="application"
+        aria-label="Map of approved Christmas lights homes in Pitt Town"></div>
+    </section>
     <section class="submission-section" aria-labelledby="submission-title">
       <div class="section-heading">
         <p class="eyebrow">For Pitt Town residents</p>
